@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JFinance | Premium Finance Dashboard</title>
+    <style>
+        :root {
+            /* TEMA ESCURO ORIGINAL (Verde Petróleo + Nova Estrutura) */
+            --bg-main: #040d12;
+            --bg-sidebar: #0b191e;
+            --bg-card: rgba(18, 38, 45, 0.45);
+            --bg-card-hover: rgba(24, 52, 61, 0.65);
+            --text-primary: #f0fdfa; 
+            --text-secondary: #74929a; 
+            --text-sidebar: #f0fdfa;
+            
+            --color-green: #10b981;
+            --color-green-glow: rgba(16, 185, 129, 0.2);
+            --color-green-bg: rgba(16, 185, 129, 0.15);
+            --color-red: #f43f5e;
+            --color-red-glow: rgba(244, 63, 94, 0.2);
+            --color-red-bg: rgba(244, 63, 94, 0.15);
+            
+            --color-blue: #14b8a6; 
+            --color-blue-glow: rgba(20, 184, 166, 0.25);
+            --color-blue-bg: rgba(20, 184, 166, 0.15);
+            --color-purple: #a855f7;
+            --color-purple-bg: rgba(168, 85, 247, 0.15);
+
+            --border-color: rgba(20, 184, 166, 0.08);
+            --border-focus: rgba(20, 184, 166, 0.5);
+            --glass-blur: blur(16px);
+
+            --body-gradient: radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.15) 0px, transparent 45%),
+                             radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+                             radial-gradient(at 50% 50%, rgba(4, 13, 18, 1) 0px, transparent 100%);
+            --auth-bg: rgba(4, 13, 18, 0.96);
+            --auth-box-bg: rgba(18, 38, 45, 0.7);
+        }
+
+        /* TEMA CLARO */
+        [data-theme="light"] {
+            --bg-main: #f4f7f6; 
+            --bg-sidebar: #e4eceb; 
+            --bg-card: rgba(255, 255, 255, 0.8);
+            --bg-card-hover: rgba(255, 255, 255, 0.95);
+            --text-primary: #0f172a; 
+            --text-secondary: #475569; 
+            --text-sidebar: #0f172a;
+            
+            --color-green: #0f766e; 
+            --color-green-bg: rgba(15, 118, 110, 0.1);
+            --color-red: #e11d48;
+            --color-red-bg: rgba(225, 29, 72, 0.1);
+            
+            --color-blue: #0f766e; 
+            --color-blue-glow: rgba(15, 118, 110, 0.15);
+            --color-blue-bg: rgba(15, 118, 110, 0.1);
+            --border-color: rgba(15, 118, 110, 0.15);
+            --border-focus: rgba(15, 118, 110, 0.4);
+
+            --body-gradient: radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.1) 0px, transparent 50%),
+                             radial-gradient(at 100% 100%, rgba(244, 247, 246, 1) 0px, transparent 50%),
+                             linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+            --auth-bg: rgba(244, 247, 246, 0.96);
+            --auth-box-bg: rgba(255, 255, 255, 0.85);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background-image: var(--body-gradient);
+            transition: background-color 0.3s, color 0.3s, background-image 0.3s;
+        }
+
+        /* Tela de Login */
+        #auth-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: var(--auth-bg);
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .auth-box {
+            background: var(--auth-box-bg);
+            border: 1px solid var(--border-color);
+            backdrop-filter: var(--glass-blur);
+            padding: 40px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255,255,255,0.05);
+        }
+
+        .auth-logo {
+            width: 95px;
+            height: 95px;
+            margin-bottom: 20px;
+            border-radius: 22px;
+            box-shadow: 0 8px 24px rgba(20, 184, 166, 0.2);
+        }
+
+        .auth-box h2 { font-size: 26px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; color: var(--text-primary); }
+        .auth-box p { color: var(--text-secondary); font-size: 14px; margin-bottom: 24px; }
+        
+        .auth-box input {
+            width: 100%;
+            background-color: rgba(4, 13, 18, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 15px 18px; /* Aumentado ligeiramente */
+            border-radius: 12px;
+            margin-bottom: 16px;
+            outline: none;
+            font-size: 15px;
+        }
+        [data-theme="dark"] .auth-box input { background-color: rgba(4, 13, 18, 0.6); color: white; }
+        .auth-box input:focus { border-color: var(--color-blue); box-shadow: 0 0 0 4px var(--color-blue-glow); }
+
+        .auth-box button {
+            width: 100%;
+            background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .auth-box button:hover { transform: translateY(-2px); }
+
+        .auth-toggle { margin-top: 20px; font-size: 14px; color: var(--text-secondary); cursor: pointer; }
+        .auth-toggle:hover { color: var(--color-blue); text-decoration: underline; }
+
+        /* Sidebar */
+        aside {
+            width: 300px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 32px 24px;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+        .sidebar-logo { width: 36px; height: 36px; border-radius: 9px; }
+        .logo { 
+            font-size: 22px; 
+            font-weight: 800; 
+            letter-spacing: -0.5px; 
+            background: linear-gradient(90deg, var(--text-primary) 0%, var(--text-secondary) 100%); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+        }
+        
+        .meta-container, .sidebar-chart {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            backdrop-filter: var(--glass-blur);
+        }
+        .meta-container h4, .sidebar-chart h4 { font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .meta-input-group { display: flex; gap: 8px; margin-bottom: 12px; }
+        .meta-input-group input {
+            width: 100%; background: rgba(4, 13, 18, 0.05); border: 1px solid var(--border-color);
+            color: var(--text-primary); padding: 10px 14px; border-radius: 8px; outline: none; font-size: 13px;
+        }
+        [data-theme="dark"] .meta-input-group input { background: rgba(4, 13, 18, 0.5); color: white; }
+        .meta-input-group input:focus { border-color: var(--color-blue); }
+        .meta-input-group button {
+            background: var(--color-blue); color: #040d12; border: none; padding: 0 14px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700;
+        }
+        [data-theme="light"] .meta-input-group button { color: white; background: var(--color-blue); }
+        
+        .progress-bar-bg { background: rgba(4, 13, 18, 0.1); width: 100%; height: 6px; border-radius: 100px; overflow: hidden; margin-top: 8px; }
+        [data-theme="dark"] .progress-bar-bg { background: rgba(4, 13, 18, 0.6); }
+        .progress-bar-fill { background: linear-gradient(90deg, #14b8a6 0%, #2dd4bf 100%); height: 100%; width: 0%; transition: width 0.6s; }
+
+        /* Gráfico Lateral */
+        .chart-container-rel {
+            position: relative;
+            height: 150px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 10px 10px 0 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .chart-grid-line { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--border-color); z-index: 1; }
+        .line-50 { bottom: 50%; }
+        .line-100 { bottom: 95%; }
+
+        .chart-bar-wrapper { display: flex; flex-direction: column; align-items: center; flex: 1; z-index: 2; height: 100%; justify-content: flex-end; }
+        .chart-bar { width: 36px; border-radius: 8px 8px 0 0; transition: height 0.8s; height: 0px; }
+        .chart-bar.entrada { background: linear-gradient(180deg, #10b981 0%, rgba(16, 185, 129, 0.2) 100%); box-shadow: 0 0 15px rgba(16, 185, 129, 0.15); }
+        .chart-bar.saida { background: linear-gradient(180deg, #f43f5e 0%, rgba(244, 63, 94, 0.2) 100%); box-shadow: 0 0 15px rgba(244, 63, 94, 0.15); }
+        
+        .chart-value-indicator { font-size: 11px; font-weight: 700; margin-bottom: 6px; background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 6px; color: var(--text-primary); }
+        .chart-label { font-size: 11px; color: var(--text-secondary); margin-top: 8px; font-weight: 600; text-transform: uppercase; }
+
+        .user-profile {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            padding: 16px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between;
+        }
+        .user-profile p { color: var(--text-sidebar); }
+        .user-profile p + p { color: var(--text-secondary); }
+        .btn-logout { background: none; border: none; color: var(--color-red); cursor: pointer; font-size: 13px; font-weight: 600; }
+
+        /* Conteúdo Principal */
+        main { flex: 1; padding: 40px 48px; overflow-y: auto; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; }
+        header h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
+        header p { color: var(--text-secondary); font-size: 15px; }
+
+        .filter-container select {
+            background-color: var(--bg-sidebar); border: 1px solid var(--border-color);
+            color: var(--text-primary); padding: 14px 22px; border-radius: 12px; outline: none; font-weight: 600; font-size: 14px; cursor: pointer;
+        }
+
+        /* Colunas de Resumos Premium */
+        .cards-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-bottom: 36px; }
+        .card { 
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 24px; backdrop-filter: var(--glass-blur);
+            display: flex; align-items: center; gap: 16px; transition: all 0.3s;
+        }
+        .card:hover { transform: translateY(-2px); background: var(--bg-card-hover); }
+        .card-icon-box { width: 48px; height: 42px; border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 20px; }
+        .card.green .card-icon-box { background: var(--color-green-bg); color: var(--color-green); }
+        .card.red .card-icon-box { background: var(--color-red-bg); color: var(--color-red); }
+        .card.blue .card-icon-box { background: var(--color-blue-bg); color: var(--color-blue); }
+        .card.purple .card-icon-box { background: var(--color-purple-bg); color: var(--color-purple); }
+        
+        .card-info { display: flex; flex-direction: column; }
+        .card-title { color: var(--text-secondary); font-size: 13px; font-weight: 600; margin-bottom: 4px; text-transform: capitalize; }
+        .card-value { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+        .card-subtext { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+
+        /* Grid de Formulários */
+        .main-layout-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 36px; }
+        .forms-stack { display: flex; flex-direction: column; gap: 24px; }
+
+        .form-container {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 20px; padding: 24px; backdrop-filter: var(--glass-blur); transition: background-color 0.3s;
+        }
+        .card-header-toggle { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .card-header-toggle h3 { font-size: 16px; font-weight: 700; }
+        
+        .form-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+        .form-grid .form-group { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 145px; }
+        .form-group label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; }
+        
+        /* Aumento dos Campos de Formulário conforme solicitado */
+        .form-group input, .form-group select {
+            background-color: rgba(4, 13, 18, 0.05); border: 1px solid var(--border-color);
+            color: var(--text-primary); padding: 13px 14px; border-radius: 10px; outline: none; font-size: 14px; transition: all 0.2s;
+        }
+        [data-theme="dark"] .form-group input, [data-theme="dark"] .form-group select { background-color: rgba(4, 13, 18, 0.5); }
+        .form-group input:focus, .form-group select:focus { border-color: var(--color-blue); }
+
+        /* Aumento do Botão */
+        .btn-add {
+            background: linear-gradient(135deg, var(--color-blue) 0%, #0f766e 100%);
+            color: #ffffff; border: none; padding: 13px 28px; border-radius: 10px; font-weight: 700; cursor: pointer; height: 48px; font-size: 14px;
+        }
+
+        /* Histórico de Tabela Premium */
+        .transactions-container { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 24px; padding: 32px; backdrop-filter: var(--glass-blur); }
+        .transactions-container h2 { font-size: 18px; font-weight: 700; margin-bottom: 24px; }
+        
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { color: var(--text-secondary); font-weight: 600; font-size: 13px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
+        td { padding: 16px 0; border-bottom: 1px solid var(--border-color); font-size: 14px; color: var(--text-primary); }
+        [data-theme="light"] td { border-bottom: 1px solid #e2e8f0; }
+        
+        .desc-cell { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+        .desc-icon { width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.04); [data-theme="light"] & { background: rgba(0,0,0,0.04); }; display: flex; justify-content: center; align-items: center; font-size: 14px; }
+
+        .badge-type { padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; display: inline-block; }
+        .badge-type.entrada { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .badge-type.saida { background: rgba(239, 68, 68, 0.15); color: #f43f5e; }
+        .badge-fixa { background: var(--color-purple-bg); color: var(--color-purple); font-size: 11px; padding: 3px 8px; border-radius: 6px; margin-left: 6px; font-weight: 700; }
+
+        .val-text { font-weight: 700; }
+        .val-text.entrada { color: #10b981; }
+        .val-text.saida { color: #f43f5e; }
+
+        .fixed-accounts-list { list-style: none; margin-top: 10px; }
+        .fixed-accounts-list li { 
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px; background: rgba(4, 13, 18, 0.04); border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; margin-bottom: 8px; color: var(--text-primary);
+        }
+        [data-theme="dark"] .fixed-accounts-list li { background: rgba(4, 13, 18, 0.3); }
+
+        .theme-toggle-btn {
+            position: fixed; bottom: 24px; right: 24px; width: 52px; height: 52px; border-radius: 50%;
+            background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary);
+            cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 20px; z-index: 999; box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen">
+        <div class="auth-box">
+            <img src="logo.png.png" alt="JFinance Logo" class="auth-logo">
+            <h2 id="auth-title">Fazer Login</h2>
+            <p>Entre para gerenciar suas finanças de forma inteligente.</p>
+            <form id="auth-form">
+                <input type="text" id="auth-user" placeholder="Nome de usuário" required>
+                <input type="password" id="auth-pass" placeholder="Sua senha secreta" required>
+                <button type="submit" id="auth-btn">Acessar Painel</button>
+            </form>
+            <p class="auth-toggle" id="auth-toggle" onclick="alternarAbasAuth()">Primeira vez aqui? Crie uma conta gratuita</p>
+        </div>
+    </div>
+
+    <aside>
+        <div>
+            <div class="brand-container">
+                <img src="logo.png.png" alt="Icon" class="sidebar-logo">
+                <div class="logo">JFinance</div>
+            </div>
+            
+            <div class="meta-container">
+                <h4>Meta de Gasto Mensal</h4>
+                <div class="meta-input-group">
+                    <input type="number" id="meta-input" placeholder="Definir limite (R$)">
+                    <button onclick="definirMeta()">Aplicar</button>
+                </div>
+                <div style="font-size: 13px; display: flex; justify-content: space-between; font-weight: 600;">
+                    <span id="meta-text" style="color: var(--text-secondary);">Meta: R$ 0,00</span>
+                    <span id="meta-percent" style="color: var(--color-blue);">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="meta-progress-bar" class="progress-bar-fill"></div>
+                </div>
+            </div>
+
+            <div class="sidebar-chart">
+                <h4>Balanço Mensal</h4>
+                <div class="chart-container-rel">
+                    <div class="chart-grid-line line-50"></div>
+                    <div class="chart-grid-line line-100"></div>
+                    
+                    <div class="chart-bar-wrapper">
+                        <div id="bar-entrada-val" class="chart-value-indicator">0%</div>
+                        <div id="bar-entrada" class="chart-bar entrada"></div>
+                        <span class="chart-label">Ganho</span>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div id="bar-saida-val" class="chart-value-indicator">0%</div>
+                        <div id="bar-saida" class="chart-bar saida"></div>
+                        <span class="chart-label">Gasto</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="user-profile">
+            <div>
+                <p id="display-username" style="font-size: 14px; font-weight: 700;"></p>
+                <p style="font-size: 12px;">Sessão Ativa</p>
+            </div>
+            <button class="btn-logout" onclick="logout()">Sair</button>
+        </div>
+    </aside>
+
+    <main>
+        <header>
+            <div>
+                <h1>Olá, <span id="welcome-name">Usuário</span>! 👋</h1>
+                <p>Aqui está a saúde real do seu dinheiro neste mês.</p>
+            </div>
+            <div class="filter-container">
+                <select id="month-filter" onchange="atualizarInterface()">
+                    <option value="2026-05">Maio / 2026</option>
+                    <option value="2026-06">Junho / 2026</option>
+                    <option value="2026-07" selected>Julho / 2026</option>
+                    <option value="2026-08">Agosto / 2026</option>
+                    <option value="2026-09">Setembro / 2026</option>
+                </select>
+            </div>
+        </header>
+
+        <section class="cards-container">
+            <div class="card green">
+                <div class="card-icon-box">📈</div>
+                <div class="card-info">
+                    <span class="card-title">Entradas</span>
+                    <div id="total-entradas" class="card-value">R$ 0,00</div>
+                    <span class="card-subtext" style="color: var(--color-green)">▲ Ativo</span>
+                </div>
+            </div>
+            <div class="card red">
+                <div class="card-icon-box">📉</div>
+                <div class="card-info">
+                    <span class="card-title">Saídas</span>
+                    <div id="total-saidas" class="card-value">R$ 0,00</div>
+                    <span class="card-subtext" style="color: var(--color-red)">▼ Despesas</span>
+                </div>
+            </div>
+            <div class="card blue">
+                <div class="card-icon-box">💼</div>
+                <div class="card-info">
+                    <span class="card-title">Saldo</span>
+                    <div id="total-saldo" class="card-value">R$ 0,00</div>
+                    <span class="card-subtext" style="color: var(--color-blue)">● Disponível</span>
+                </div>
+            </div>
+            <div class="card purple">
+                <div class="card-icon-box">🎯</div>
+                <div class="card-info">
+                    <span class="card-title">Economia</span>
+                    <div id="total-economia" class="card-value">0%</div>
+                    <span class="card-subtext">Guardado do ganho</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="main-layout-grid">
+            <div class="forms-stack">
+                <section class="form-container">
+                    <div class="card-header-toggle">
+                        <h3>⚡ Novo Lançamento Variável</h3>
+                    </div>
+                    <form id="finance-form" class="form-grid">
+                        <div class="form-group">
+                            <label>Data</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Departamento</label>
+                            <select id="category-select" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Descrição</label>
+                            <input type="text" id="description" placeholder="Ex: Mercado">
+                        </div>
+                        <div class="form-group">
+                            <label>Pagamento</label>
+                            <select id="payment-method">
+                                <option value="">Outros</option>
+                                <option value="pix">Pix</option>
+                                <option value="cartao">Cartão</option>
+                                <option value="dinheiro">Dinheiro</option>
+                                <option value="boleto">Boleto</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo</label>
+                            <select id="type">
+                                <option value="saida">Saída</option>
+                                <option value="entrada">Entrada</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Valor</label>
+                            <input type="number" id="value" step="0.01" required>
+                        </div>
+                        <button type="submit" class="btn-add">Registrar</button>
+                    </form>
+                </section>
+
+                <section class="form-container" id="fixed-form-section">
+                    <div class="card-header-toggle">
+                        <h3>⚙️ Definir Conta Fixa Recorrente</h3>
+                        <button class="btn-toggle-view" onclick="toggleSection('fixed-form', this)">Ocultar</button>
+                    </div>
+                    <form id="fixed-form" class="form-grid">
+                        <div class="form-group">
+                            <label>Nome da Conta</label>
+                            <input type="text" id="fixed-name" placeholder="Ex: Aluguel" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Departamento</label>
+                            <select id="fixed-category-select" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Pagamento Padrão</label>
+                            <select id="fixed-payment-method">
+                                <option value="">Outros</option>
+                                <option value="pix">Pix</option>
+                                <option value="cartao">Cartão</option>
+                                <option value="dinheiro">Dinheiro</option>
+                                <option value="boleto">Boleto</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo</label>
+                            <select id="fixed-type">
+                                <option value="saida">Saída</option>
+                                <option value="entrada">Entrada</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Valor Mensal</label>
+                            <input type="number" id="fixed-value" step="0.01" required>
+                        </div>
+                        <button type="submit" class="btn-add">Fixar Gasto</button>
+                    </form>
+                </section>
+            </div>
+
+            <div class="forms-stack">
+                <section class="form-container">
+                    <div class="card-header-toggle">
+                        <h3>📁 Novo Departamento</h3>
+                    </div>
+                    <form id="dept-form" class="form-grid" style="flex-direction: column; align-items: stretch;">
+                        <div class="form-group">
+                            <input type="text" id="new-dept-name" placeholder="Ex: Lazer" required>
+                        </div>
+                        <button type="submit" class="btn-add" style="width: 100%;">Adicionar</button>
+                    </form>
+                </section>
+
+                <section class="form-container" id="fixed-list-section">
+                    <div class="card-header-toggle">
+                        <h3>📋 Suas Contas Fixas</h3>
+                        <button class="btn-toggle-view" onclick="toggleSection('fixed-accounts-list', this)">Ocultar</button>
+                    </div>
+                    <ul id="fixed-accounts-list" class="fixed-accounts-list"></ul>
+                </section>
+            </div>
+        </div>
+
+        <section class="transactions-container">
+            <h2>Últimos lançamentos</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Descrição</th>
+                        <th>Categoria</th>
+                        <th>Tipo</th>
+                        <th>Valor</th>
+                        <th>Forma de pagamento</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <button class="theme-toggle-btn" id="theme-toggle" onclick="alternarTema()">🌙</button>
+
+    <script>
+        let usuarioLogado = localStorage.getItem('usuarioLogado') || null;
+        let modoLogin = true;
+
+        const authScreen = document.getElementById('auth-screen');
+        const authForm = document.getElementById('auth-form');
+        const authTitle = document.getElementById('auth-title');
+        const authBtn = document.getElementById('auth-btn');
+        const authToggle = document.getElementById('auth-toggle');
+
+        function alternarTema() {
+            const atual = document.documentElement.getAttribute('data-theme');
+            const novo = atual === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', novo);
+            localStorage.setItem('theme_preference', novo);
+            document.getElementById('theme-toggle').innerText = novo === 'light' ? '☀️' : '🌙';
+        }
+
+        const temaSalvo = localStorage.getItem('theme_preference') || 'dark';
+        document.documentElement.setAttribute('data-theme', temaSalvo);
+        document.getElementById('theme-toggle').innerText = temaSalvo === 'light' ? '☀️' : '🌙';
+
+        function inicializarDataHoje() {
+            const hoje = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = hoje;
+        }
+
+        function toggleSection(elementId, button) {
+            const target = document.getElementById(elementId);
+            if (target.style.display === "none") {
+                target.style.display = target.classList.contains('form-grid') ? 'flex' : '';
+                button.innerText = "Ocultar";
+            } else {
+                target.style.display = "none";
+                button.innerText = "Mostrar";
+            }
+        }
+
+        function alternarAbasAuth() {
+            modoLogin = !modoLogin;
+            authTitle.innerText = modoLogin ? 'Fazer Login' : 'Criar Conta';
+            authBtn.innerText = modoLogin ? 'Entrar no Painel' : 'Finalizar Cadastro';
+            authToggle.innerText = modoLogin ? 'Primeira vez aqui? Crie uma conta gratuita' : 'Já tem login ativo? Faça o acesso';
+        }
+
+        authForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = document.getElementById('auth-user').value.trim();
+            const pass = document.getElementById('auth-pass').value;
+
+            let usuarios = JSON.parse(localStorage.getItem('usuarios_db')) || {};
+
+            if (modoLogin) {
+                if (usuarios[user] && usuarios[user].password === pass) {
+                    logarUsuario(user);
+                } else {
+                    alert('Usuário ou senha inválidos!');
+                }
+            } else {
+                if (usuarios[user]) {
+                    alert('Usuário já registrado!');
+                } else {
+                    usuarios[user] = { 
+                        password: pass, 
+                        transacoes: [], 
+                        departamentos: ['Alimentação', 'Transporte', 'Renda', 'Saúde', 'Moradia'],
+                        contasFixas: [],
+                        metaGasto: 0 
+                    };
+                    localStorage.setItem('usuarios_db', JSON.stringify(usuarios));
+                    alert('Acesso criado! Realize o login.');
+                    alternarAbasAuth();
+                }
+            }
+        });
+
+        function logarUsuario(user) {
+            usuarioLogado = user;
+            localStorage.setItem('usuarioLogado', user);
+            authScreen.style.display = 'none';
+            document.getElementById('welcome-name').innerText = user;
+            document.getElementById('display-username').innerText = "@" + user.toLowerCase();
+            authForm.reset();
+            
+            inicializarDataHoje();
+            carregarDepartamentos();
+            carregarMeta();
+            atualizarInterface();
+        }
+
+        function logout() {
+            localStorage.removeItem('usuarioLogado');
+            usuarioLogado = null;
+            authScreen.style.display = 'flex';
+        }
+
+        function obterDadosUsuario() {
+            let usuarios = JSON.parse(localStorage.getItem('usuarios_db')) || {};
+            return usuarios[usuarioLogado] || { transacoes: [], departamentos: [], contasFixas: [], metaGasto: 0 };
+        }
+
+        function salvarDadosUsuario(dados) {
+            let usuarios = JSON.parse(localStorage.getItem('usuarios_db')) || {};
+            usuarios[usuarioLogado] = { ...usuarios[usuarioLogado], ...dados };
+            localStorage.setItem('usuarios_db', JSON.stringify(usuarios));
+        }
+
+        function carregarDepartamentos() {
+            const selectNormal = document.getElementById('category-select');
+            const selectFixed = document.getElementById('fixed-category-select');
+            selectNormal.innerHTML = ''; selectFixed.innerHTML = '';
+            
+            const dados = obterDadosUsuario();
+            dados.departamentos.forEach(dept => {
+                const opt1 = document.createElement('option'); opt1.value = dept; opt1.innerText = dept;
+                selectNormal.appendChild(opt1);
+                const opt2 = document.createElement('option'); opt2.value = dept; opt2.innerText = dept;
+                selectFixed.appendChild(opt2);
+            });
+        }
+
+        function carregarMeta() {
+            const dados = obterDadosUsuario();
+            const meta = dados.metaGasto || 0;
+            document.getElementById('meta-text').innerText = `Meta: R$ ${meta.toFixed(2).replace('.', ',')}`;
+            document.getElementById('meta-input').value = meta > 0 ? meta : '';
+        }
+
+        function definirMeta() {
+            const valorMeta = parseFloat(document.getElementById('meta-input').value) || 0;
+            let dados = obterDadosUsuario();
+            dados.metaGasto = valorMeta;
+            salvarDadosUsuario(dados);
+            document.getElementById('meta-text').innerText = `Meta: R$ ${valorMeta.toFixed(2).replace('.', ',')}`;
+            atualizarInterface();
+        }
+
+        document.getElementById('dept-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('new-dept-name');
+            const nomeDept = input.value.trim();
+            let dados = obterDadosUsuario();
+            if (!dados.departamentos.includes(nomeDept)) {
+                dados.departamentos.push(nomeDept);
+                salvarDadosUsuario(dados);
+                carregarDepartamentos();
+                input.value = '';
+            }
+        });
+
+        document.getElementById('fixed-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const novaContaFixa = {
+                id: 'fixed-' + Date.now(),
+                name: document.getElementById('fixed-name').value,
+                category: document.getElementById('fixed-category-select').value,
+                paymentMethod: document.getElementById('fixed-payment-method').value,
+                type: document.getElementById('fixed-type').value,
+                value: Number(document.getElementById('fixed-value').value)
+            };
+            let dados = obterDadosUsuario();
+            if(!dados.contasFixas) dados.contasFixas = [];
+            dados.contasFixas.push(novaContaFixa);
+            salvarDadosUsuario(dados);
+            document.getElementById('fixed-form').reset();
+            atualizarInterface();
+        });
+
+        function deletarContaFixa(id) {
+            let dados = obterDadosUsuario();
+            dados.contasFixas = dados.contasFixas.filter(cf => cf.id !== id);
+            salvarDadosUsuario(dados);
+            atualizarInterface();
+        }
+
+        document.getElementById('finance-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const deptSelecionado = document.getElementById('category-select').value;
+            let desc = document.getElementById('description').value.trim() || deptSelecionado;
+            const novaTransacao = {
+                id: 'var-' + Date.now(),
+                date: document.getElementById('date').value,
+                category: deptSelecionado,
+                description: desc,
+                paymentMethod: document.getElementById('payment-method').value,
+                type: document.getElementById('type').value,
+                value: Number(document.getElementById('value').value),
+                isFixedInstance: false
+            };
+            let dados = obterDadosUsuario();
+            dados.transacoes.push(novaTransacao);
+            salvarDadosUsuario(dados);
+            document.getElementById('finance-form').reset();
+            inicializarDataHoje();
+            atualizarInterface();
+        });
+
+        function deletarLancamento(id) {
+            let dados = obterDadosUsuario();
+            dados.transacoes = dados.transacoes.filter(t => t.id !== id);
+            salvarDadosUsuario(dados);
+            atualizarInterface();
+        }
+
+        function processarContasFixasDoMes(filtroMes, dados) {
+            if(!dados.contasFixas) dados.contasFixas = [];
+            let mudouAlgo = false;
+            dados.contasFixas.forEach(cf => {
+                const jaExiste = dados.transacoes.some(t => t.isFixedInstance && t.fixedOriginId === cf.id && t.date.startsWith(filtroMes));
+                if (!jaExiste) {
+                    dados.transacoes.push({
+                        id: 'instance-' + cf.id + '-' + filtroMes,
+                        date: `${filtroMes}-01`,
+                        category: cf.category,
+                        description: cf.name,
+                        paymentMethod: cf.paymentMethod || '',
+                        type: cf.type,
+                        value: Number(cf.value),
+                        isFixedInstance: true,
+                        fixedOriginId: cf.id
+                    });
+                    mudouAlgo = true;
+                }
+            });
+            if (mudouAlgo) salvarDadosUsuario(dados);
+        }
+
+        function atualizarInterface() {
+            if (!usuarioLogado) return;
+            const tableBody = document.getElementById('table-body');
+            const fixedListElement = document.getElementById('fixed-accounts-list');
+            tableBody.innerHTML = ''; fixedListElement.innerHTML = '';
+            
+            const filtroMes = document.getElementById('month-filter').value;
+            let dados = obterDadosUsuario();
+            processarContasFixasDoMes(filtroMes, dados);
+            dados = obterDadosUsuario();
+
+            if(dados.contasFixas) {
+                dados.contasFixas.forEach(cf => {
+                    const li = document.createElement('li');
+                    let mTxt = cf.paymentMethod ? ` • ${cf.paymentMethod.toUpperCase()}` : '';
+                    li.innerHTML = `<span><b>${cf.name}</b> • R$ ${parseFloat(cf.value).toFixed(2).replace('.', ',')}${mTxt}</span><button class="btn-action" style="font-size:12px;" onclick="deletarContaFixa('${cf.id}')">❌</button>`;
+                    fixedListElement.appendChild(li);
+                });
+            }
+
+            let entradas = 0, salidas = 0;
+            const transacoesFiltradas = dados.transacoes.filter(t => t.date.startsWith(filtroMes));
+
+            transacoesFiltradas.forEach(t => {
+                const valorNum = parseFloat(t.value);
+                if (t.type === 'entrada') entradas += valorNum; else salidas += valorNum;
+
+                const pD = t.date.split('-');
+                const dForm = `${pD[2]}/${pD[1]}/${pD[0]}`;
+
+                let tIcon = t.type === 'entrada' ? '💼' : '🛒';
+                const catLower = t.category.toLowerCase();
+                if(catLower.includes('combustivel') || catLower.includes('transporte') || catLower.includes('gasolina')) tIcon = '⛽';
+                if(catLower.includes('alimentação') || catLower.includes('mercado') || catLower.includes('restaurante')) tIcon = '🍔';
+
+                let txtForm = t.paymentMethod ? t.paymentMethod.toUpperCase() : 'OUTROS';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${dForm}</td>
+                    <td>
+                        <div class="desc-cell">
+                            <div class="desc-icon">${tIcon}</div>
+                            <span>${t.description}</span>
+                        </div>
+                    </td>
+                    <td>${t.category} ${t.isFixedInstance ? '<span class="badge-fixa">Fixa</span>' : ''}</td>
+                    <td><span class="badge-type ${t.type}">${t.type === 'entrada' ? 'Entrada' : 'Saída'}</span></td>
+                    <td><span class="val-text ${t.type}">${t.type === 'entrada' ? '+' : '-'} R$ ${valorNum.toFixed(2).replace('.', ',')}</span></td>
+                    <td>${txtForm}</td>
+                    <td><span class="btn-action" onclick="deletarLancamento('${t.id}')">❌</span></td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            const saldo = entradas - salidas;
+            document.getElementById('total-entradas').innerText = `R$ ${entradas.toFixed(2).replace('.', ',')}`;
+            document.getElementById('total-saidas').innerText = `R$ ${salidas.toFixed(2).replace('.', ',')}`;
+            document.getElementById('total-saldo').innerText = `R$ ${saldo.toFixed(2).replace('.', ',')}`;
+
+            const economia = entradas > 0 ? Math.max(0, Math.round((saldo / entradas) * 100)) : 0;
+            document.getElementById('total-economia').innerText = `${economia}%`;
+
+            const meta = dados.metaGasto || 0;
+            const mPercent = document.getElementById('meta-percent');
+            const mBar = document.getElementById('meta-progress-bar');
+            if (meta > 0) {
+                let pUsada = (salidas / meta) * 100;
+                mPercent.innerText = `${Math.round(pUsada)}%`;
+                mBar.style.width = `${Math.min(pUsada, 100)}%`;
+                mBar.style.background = pUsada > 100 ? 'var(--color-red)' : 'linear-gradient(90deg, #14b8a6 0%, #2dd4bf 100%)';
+            } else { mPercent.innerText = '0%'; mBar.style.width = '0%'; }
+
+            const bEnt = document.getElementById('bar-entrada'); const bSai = document.getElementById('bar-saida');
+            const bEntV = document.getElementById('bar-entrada-val'); const bSaiV = document.getElementById('bar-saida-val');
+            const total = entradas + salidas;
+            if (total > 0) {
+                const pEnt = Math.round((entradas / total) * 100); const pSai = Math.round((salidas / total) * 100);
+                bEntV.innerText = `${pEnt}%`; bSaiV.innerText = `${pSai}%`;
+                bEnt.style.height = `${pEnt}%`; bSai.style.height = `${pSai}%`;
+            } else { bEntV.innerText = '0%'; bSaiV.innerText = '0%'; bEnt.style.height = '0px'; bSai.style.height = '0px'; }
+        }
+
+        window.onload = function() { if (usuarioLogado) { logarUsuario(usuarioLogado); } else { authScreen.style.display = 'flex'; } };
+    </script>
+</body>
+</html>
